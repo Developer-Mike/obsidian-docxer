@@ -35,6 +35,11 @@ const context = await esbuild.context({
     "@lezer/lr",
     ...builtinModules
   ],
+  alias: {
+    jszip: "./node_modules/jszip/lib/index.js",
+    immediate: "./src/shims/immediate.js",
+    setimmediate: "./src/shims/setimmediate.js",
+  },
   format: "cjs",
   target: "es2018",
   logLevel: "info",
