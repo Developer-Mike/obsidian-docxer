@@ -1,8 +1,15 @@
-name: Add release assets
+name: Build and create a draft release
 
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - '*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to publish'
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -10,12 +17,16 @@ permissions:
   attestations: write
 
 jobs:
-  build-and-upload:
+  build-and-draft:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -39,9 +50,20 @@ jobs:
             dist/styles.css
             dist/manifest.json
 
-      - name: Upload Release Assets (Original Names)
-        uses: softprops/action-gh-release@v1
+      - name: Compose release body
+        run: |
+          {
+            echo '## Changes'
+            echo "- Bugfixes and improvements"
+          } > release-body.md
+
+      - name: Create Draft Release
+        uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.TAG }}
+          name: ${{ env.TAG }}
+          draft: true
+          body_path: release-body.md
           files: |
             dist/main.js
             dist/styles.css
